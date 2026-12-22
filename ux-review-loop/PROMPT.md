@@ -127,6 +127,9 @@ Run this in the product's repo after a burst of feature work. Each run picks up 
 - Observed: stuck points and hesitations; each persona's first click/tap and whether it was right; whether each persona hit its success condition.
 - Hints where needed; docs and help that match this platform (no "click the sidebar" on a tabbed phone app).
 - Errors that say how to fix the problem, tested by deliberately causing the common ones (bad input, no network, empty state).
+- Clumsy use: double-click or double-tap, go back, refresh or relaunch partway through, and cancel halfway. Nothing is lost, duplicated or left stuck.
+- Saved data: create, edit and delete with the test accounts only. Changes save correctly and are still there after a reload or restart, and deleted items stay deleted.
+- Broken promises: features that the app, its docs or the README mention but that are missing, half built or don't work. Fix small ones this round. Anything that needs real feature work gets the needs-feature-work label and goes on the grading page as a question for me.
 - Copy in one voice everywhere, every label says what happens, same thing named the same on every platform.
 - design-system.md consistency.
 - Native feel (navigation, gestures, back behaviour, system controls) and platform moments:
