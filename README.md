@@ -6,6 +6,7 @@ Reusable prompts for Claude. Each one has its own folder, with the full prompt i
 |---|---|
 | [ux-review-loop](ux-review-loop) | Reviews and improves an app's interface in graded rounds, then gives you a page to grade the results yourself. |
 | [progress-reports](progress-reports) | An add-on for any long task. Claude posts a status report on a schedule while it works. |
+| [security-review](security-review) | Finds security problems, proves them, fixes them, and checks the fixes with fresh reviewers. |
 
 ## Use a prompt in a project
 
@@ -13,7 +14,7 @@ Paste its line into a Claude session in the project's repo. You don't need to co
 
 ### UX review loop
 
-Run it in an app's repo after a burst of feature work. It finds what's hard to use, fixes it, grades the result, and hands you a page to grade it yourself. You repeat it until every important task earns an A.
+Run it in an app's repo after a burst of feature work. It finds what's hard to use, fixes it, grades the result, and hands you a page to grade it yourself. You repeat it until every important task earns an A, or for 5 runs at most.
 
 **What happens in a run**
 
@@ -36,7 +37,12 @@ Each task gets a grade from A+ to F on each platform, based on twelve things: fi
 
 **When it's done**
 
-Every task people do at least weekly, or the 20 most common if that's fewer, holds an A or better for two runs in a row on every platform. There also can't be any gaps between platforms you haven't approved, or stuck tasks waiting on your decision.
+It stops at whichever comes first:
+
+- **The goal:** every task people do at least weekly, or the 20 most common if that's fewer, holds an A or better for two runs in a row on every platform. There also can't be any gaps between platforms you haven't approved, or stuck tasks waiting on your decision.
+- **The limit:** 5 runs. It then writes a final report and asks what to do with anything still short of an A.
+
+To keep going after that, tell it to start a new cycle or add one more run.
 
 **Paste-in lines**
 
@@ -90,4 +96,38 @@ Run the UX review loop with progress reports:
 
 ```
 Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/ux-review-loop/PROMPT.md with curl, read the whole file, and follow it in this repo. Report every 30 minutes while you work. Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/progress-reports/PROMPT.md with curl, read the whole file, and follow it for this task.
+```
+
+### Security review
+
+Run it before you release something, or after big changes. A security team attacks a local copy of your app and reads through the code. A separate team fixes what they find, then fresh reviewers check the fixes.
+
+**What happens in a run**
+
+1. **Loads its memory** of earlier runs: what was found, what was fixed, and which risks you accepted.
+2. **Maps the app:** every way in, who might attack it, and what they'd want.
+3. **Scans it three ways:** free security tools, reading the code by hand, and attacking a local copy.
+4. **Fixes what it finds,** worst first. Serious fixes get a permanent test that replays the attack, so the hole can't quietly come back.
+5. **Checks with fresh reviewers,** plus a skeptic who tries to get around each fix. Fixes that break something or don't work are undone. This repeats for up to three rounds.
+6. **Gives you a report** with a verdict (ready, ready with warnings, or not ready), what it couldn't test, and a short list of decisions.
+
+**How it stays safe**
+
+- Only attacks a copy on your own computer, after checking it isn't connected to live data or real payment keys.
+- Works on its own branch and never pushes.
+- Never shows the value of a secret it finds.
+- Keeps the report out of git, because it lists your weak spots.
+- Never rewrites git history unless you say yes.
+
+**When it's done**
+
+It stops at whichever comes first:
+
+- **The goal:** two clean runs in a row, with no Critical, High or Medium problems left except risks you accepted.
+- **The limit:** 3 runs. It then writes a final report and asks what to do with anything still open. Reaching the limit doesn't mean the app is safe, so check the verdict.
+
+**Paste-in line**
+
+```
+Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/security-review/PROMPT.md with curl, read the whole file, and follow it in this repo.
 ```
