@@ -20,7 +20,7 @@ Run it in an app's repo after a burst of feature work. It finds what's hard to u
 1. **Finds the platforms** the app ships on: web, iPhone and iPad, Android, and Mac.
 2. **Sets up, the first time only.** It lists every task a customer does, ranks them by how often they happen, and saves starting screenshots. It also records a shared design system and grades a few best-in-class products to set the bar.
 3. **Applies your last grades.** Your grades replace the panel's, your change requests go to the front of the line, and the graders adjust to your taste.
-4. **Runs up to three rounds.** Each round takes the ten weakest tasks that matter most. A review panel of UX, design and marketing experts, made-up users and a skeptic walks through the real app. A separate team builds the fixes, then three fresh graders score them. If a round makes things worse, it is undone.
+4. **Runs up to three rounds.** Each round takes the ten weakest tasks that matter most. A review panel of UX, design and marketing experts, made-up users and a skeptic walks through the real app. They also try clumsy use like double-clicks and refreshing halfway, check that saved data sticks, and look for promised features that are missing or broken. A separate team builds the fixes, then three fresh graders score them. If a round makes things worse, it is undone.
 5. **Gives you the grading page.** You see one screenshot at a time, before and after, and agree or give your own grade. You can ask for changes, and you answer any decisions it left for you.
 
 **How it grades**
