@@ -4,13 +4,13 @@ Run this in the product's repo after a burst of feature work. Each run picks up 
 
 ## Run checklist (re-read this file at the start of every round)
 
-- Safety and setup: branch, test data, budget (Ground rules).
+- Safety and setup: branch, test data, budget (Ground rules). Start the cleanup list (Clean up).
 - Step 0: detect platforms.
 - Step 1: setup for anything new.
 - Step 2: load state, check the run limit, apply my grades and change requests, scan for changes.
 - Step 3: up to 3 rounds of pick, spot-check, review, build, grade, rollback check, record.
 - Step 4: download and fill the locked grading page template, open or serve it, and test it.
-- Run summary, then wait for my grades and report back.
+- Run summary, clean up, then wait for my grades and report back.
 - Write progress to state.json after every step, so an interrupted run resumes at the last finished step instead of starting over.
 
 ## Ground rules
@@ -311,6 +311,26 @@ After I submit, confirm the file was written.
 - Which I marked down, and why.
 - What my change requests turn into next run.
 - My answers to the open decisions, and anything still waiting on me.
+
+## Clean up (end of every run)
+
+At the start of the run, download my shared cleanup rules and follow them. They ask you to keep a list of temporary things from the start, so read them before you create anything:
+
+```
+curl -fsSL https://raw.githubusercontent.com/cyburdine/claude-prompts/main/shared/CLEANUP.md
+```
+
+If the download fails, use the short version: write down every temporary thing you create, remove only those things at the end, stop programs by process ID, never delete anything you aren't sure this run made, and tell me what's left.
+
+The work folder is `ux-review/`.
+
+- **Remove:** app servers, browsers, simulators and emulators this run started, sample data in local copies, trial screenshots, and `.new` download files.
+- **Keep:** everything listed under Files, including before and after screenshots, panel notes and grades, plus the run's branch and pull request.
+
+Do this in two parts:
+
+1. **When the grading page is ready:** clean up everything except the page and whatever serves it.
+2. **After I submit my grades** and you've confirmed the file was written: stop whatever this run started to serve the page, by its process ID. If the project's own server was already running, leave it alone.
 
 ## Stop rule
 
