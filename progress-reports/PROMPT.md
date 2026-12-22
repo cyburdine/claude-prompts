@@ -168,3 +168,10 @@ measure, then one line per status row. Leave a blank line between the two groups
 - Only the action line (when needed), the title line and the report itself. No extra commentary
   before or after a scheduled report unless something needs my decision.
 - Never use em dashes.
+
+### Clean up
+- When the whole task is done, or stops early, remove the report schedule and the script
+  that builds the tables, then post the final report. Never leave a schedule running.
+- If the task has its own cleanup rules, follow those too, and do it all in one go. If it
+  has none, follow my shared ones for anything temporary you made:
+  https://raw.githubusercontent.com/cyburdine/claude-prompts/main/shared/CLEANUP.md
