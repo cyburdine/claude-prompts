@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UX grading page</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--stage:light-dark(#e9eaec,#0b0c0e);--ink:light-dark(#121316,#f1f2f4);--dim:light-dark(#565a63,#a9adb7);--line:light-dark(#c9ccd2,#3b3e47);--blue:light-dark(#0b57d0,#7fb0ff);--orange:light-dark(#b84a00,#ff9d57);--good:light-dark(#0b6b35,#6fd896);--bad:light-dark(#b3201b,#ff8f88);--goodbg:light-dark(#e4f5ea,#12301e);--badbg:light-dark(#fdeae8,#3a1816);--hi:light-dark(#fff1b8,#4a3d0c);--on:light-dark(#fff,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+#top,#grade>*,.final{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea{border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;resize:none;width:100%;font-size:16px}
+kbd{font:600 13px system-ui;border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+#top{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding-block:9px;border-bottom:1px solid var(--line);font-size:14px}
+#top b{font-size:15px}#pos{font-variant-numeric:tabular-nums}
+#bar{flex:1 1 90px;height:8px;border-radius:4px;background:var(--stage);overflow:hidden}#fill{height:100%;background:var(--ink)}
+.keys{color:var(--dim);display:flex;gap:12px;flex-wrap:wrap}
+#grade{flex:1;min-height:0;display:flex;flex-direction:column}
+#head{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;padding-block:9px;flex-wrap:wrap}
+#where{font-size:16px}#where b{font-size:19px}#where span{color:var(--dim)}
+#where button{min-height:32px;padding:0 10px;font-size:13px;margin-left:8px}
+#saved{border:1.5px solid var(--line);border-radius:8px;padding:5px 12px;font-size:14px;max-width:460px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saved b{margin-right:8px}.agree{background:var(--goodbg);border-color:var(--good)!important}.agree b,.g{color:var(--good)}.disagree{background:var(--badbg);border-color:var(--bad)!important}.disagree b,.r{color:var(--bad)}
+#label{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:14px;padding-block:4px 2px}
+#ab{grid-column:2;font-size:28px;font-weight:800;line-height:1;color:var(--blue)}#label.before #ab{color:var(--orange)}#label span{color:var(--dim);font-size:14px}
+#stage{flex:0 1 auto;min-height:min(180px,var(--h,180px))}#head,#label,#verdict,#acts{width:100%;max-width:900px;margin-inline:auto;flex:none}#grade>#acts{max-width:780px}
+#fit{position:relative;height:100%}
+#shot{position:absolute;inset:6px 6px 12px;margin:0 auto auto;max-width:calc(100% - 12px);max-height:calc(100% - 18px);width:auto;height:auto;border-radius:3px;box-shadow:0 0 0 4px var(--blue);cursor:zoom-in}
+.before+#stage #shot{box-shadow:0 0 0 4px var(--orange)}
+#verdict{display:flex;justify-content:center;gap:2px 22px;align-items:baseline;padding-block:0 2px;flex-wrap:wrap}
+#verdict b{font-size:22px}#skeptic{flex:0 1 auto}
+#acts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:end;padding-block:2px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#acts label{font-size:13px;color:var(--dim);display:grid;gap:3px}#comment{height:44px;color:var(--ink)}
+#agree.on{background:var(--good);border-color:var(--good);color:var(--on)}#disagree.on{background:var(--bad);border-color:var(--bad);color:var(--on)}
+#picker{grid-column:1/-1;align-items:center;justify-content:center}#picker button{min-width:48px;padding:0 10px}.pick.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#save{margin-left:8px}
+.final{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:16px}
+.final h1{font-size:26px;line-height:1.1;margin:0 0 4px}.final>p{margin:0 0 12px;color:var(--dim)}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;min-height:0}
+.nav{display:flex;justify-content:space-between;gap:10px;padding-top:14px;margin-top:auto}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;background:var(--stage);position:sticky;top:0}td small{display:block;color:var(--dim);font-size:13px}td.ch{background:var(--hi)}td.ch small{color:var(--ink)}
+.final h2{font-size:17px;margin:16px 0 8px}
+.item{display:flex;justify-content:space-between;gap:10px 20px;align-items:center;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.item>p{margin:0;flex:1 1 300px}.item:last-child{border:0}
+.dec{padding:14px;border-bottom:1px solid var(--line)}.dec:last-child{border:0}.dec h2{margin:0}.dec p{margin:2px 0 10px;color:var(--dim)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:6px;padding:6px 14px;font-weight:500}.opt em{margin-left:auto;font-style:normal;font-size:13px;color:var(--blue);font-weight:700}.opt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opt.on em{color:inherit}
+.two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}.col{display:flex;flex-direction:column;min-height:0}.col h2{margin:0 0 8px}.col h2~h2{margin-top:12px}
+.col .scroll{flex:0 1 auto}.none{padding:12px;margin:0;color:var(--dim)}#general{height:72px;flex:none}
+#result{height:180px;font:13px/1.4 ui-monospace,monospace;margin-block:8px}
+dialog{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#0b0c0e;overflow:auto;cursor:zoom-out}dialog img{display:block;max-width:none;margin:auto}
+@media(max-width:1000px){#acts{grid-template-columns:1fr auto}#acts label{grid-column:1/-1;grid-row:1}}
+@media(max-width:760px){#stage{min-height:min(300px,var(--h,300px))}.two{display:block}.col{margin-bottom:18px}.final,#grade{flex:1 0 auto}#saved{max-width:100%}.keys{display:none}#top,#grade>*,.final{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}#acts{grid-template-columns:1fr}th,td{padding:8px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+
+<div id="top"><b id="run"></b><span id="pos"></span><div id="bar"><div id="fill"></div></div><span id="done"></span>
+<span class="keys"><span><kbd>T</kbd> before / after</span><span><kbd>A</kbd> agree</span><span><kbd>D</kbd> disagree</span><span><kbd>←</kbd> back</span></span></div>
+
+<main id="grade">
+<div id="head"><div id="where"></div><div id="saved"></div></div>
+<div id="label"><div id="ab"></div><span id="nobefore"></span></div>
+<div id="stage"><div id="fit"><img id="shot" tabindex="0" role="button"></div></div>
+<div id="verdict"><span>Panel grade <b id="panel"></b></span><span>Start of run <b id="start"></b></span><span id="skeptic"></span></div>
+<div id="acts">
+<div class="row"><button id="agree">Agree</button><button id="disagree">Disagree</button></div>
+<label for="comment">Something you want changed on this screen? (optional)<textarea id="comment"></textarea></label>
+<div class="row"><button id="back">Back</button><button id="skip">Skip</button></div>
+<div class="row" id="picker" hidden><span>Your grade</span><span class="row" id="picks"></span><button id="save" class="go">Save and next</button></div>
+</div></main>
+<main id="final" class="final" hidden></main>
+<dialog id="zoom"><img id="big" alt=""></dialog>
+
+<script type="application/json" id="review-data">
+{
+ "run": 1,
+ "product": "App name",
+ "submit": "submit",
+ "platforms": [
+  "Web",
+  "iOS"
+ ],
+ "screens": [
+  {
+   "id": "s1",
+   "task": "Task name",
+   "page": "Page name",
+   "platform": "Web",
+   "size": "Desktop 1440",
+   "panel": "A",
+   "start": "C",
+   "skeptic": "One line on why it is not an A yet.",
+   "after": "web/s1-after.png",
+   "before": "web/s1-before.png",
+   "main": true
+  }
+ ],
+ "parity": [
+  {
+   "task": "Task name",
+   "cells": [
+    "✅",
+    "⚠️"
+   ],
+   "changed": [
+    1
+   ],
+   "notes": [
+    "",
+    "Short note"
+   ]
+  }
+ ],
+ "exceptions": [
+  {
+   "id": "x1",
+   "task": "Task name",
+   "platform": "iOS",
+   "reason": "Why it should be an exception."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "d1",
+   "title": "Short question",
+   "why": "Context in one or two lines.",
+   "options": [
+    "Option one",
+    "Option two"
+   ],
+   "recommended": 0
+  }
+ ]
+}
+</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('review-data').textContent),$=id=>document.getElementById(id);
+const KEY='ux-review:'+D.product+':run-'+D.run,GR=['A+','A','B','C','D','F'],FIN=['Parity','Decisions','Summary'];
+let S={at:0,ans:{},com:{},exc:{},dec:{},general:'',open:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let before=false,picking=false,grade=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pair=s=>s.task+' | '+s.platform,big=D.screens.length>60;
+const list=()=>big?D.screens.filter(s=>s.main||S.open.includes(pair(s))):D.screens;
+const el=(t,c,x,...k)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;e.append(...k);return e};
+const btn=(x,c,f)=>{const b=el('button',c,x);b.onclick=f;return b};
+const go=n=>{S.at=Math.max(0,Math.min(n,list().length+2));before=picking=false;grade=null;save();draw()};
+
+function draw(){
+  const L=list(),n=L.length;S.at=Math.min(S.at,n+2);
+  const done=L.filter(s=>S.ans[s.id]).length,fin=S.at>=n;
+  $('run').textContent='Run '+D.run+' · '+D.product+(D.sample?' (sample data)':'');
+  $('pos').textContent=fin?FIN[S.at-n]:'Screen '+(S.at+1)+' / '+n;
+  $('fill').style.width=(fin?100:S.at/n*100)+'%';$('done').textContent=done+' decided';
+  $('grade').hidden=fin;$('final').hidden=!fin;
+  if(fin){[parity,decisions,summary][S.at-n]();return}
+  const s=L[S.at],a=S.ans[s.id];
+  $('where').replaceChildren(el('b','',s.task),el('span','',' · '+[s.page,s.platform,s.size].join(' · ')));
+  if(big){const all=D.screens.filter(x=>pair(x)==pair(s));if(all.length>1&&!S.open.includes(pair(s)))$('where').append(btn('Show all '+all.length+' sizes','',()=>{S.open.push(pair(s));S.at=list().indexOf(s);save();draw()}))}
+  box(s);
+  $('label').className=before?'before':'';$('ab').textContent=before?'BEFORE':'AFTER';
+  $('nobefore').textContent=s.before?'':'No BEFORE shot (new screen)';
+  $('shot').src=before?s.before:s.after;$('shot').alt=(before?'Before: ':'After: ')+s.task+', '+s.page+', '+s.platform+'. Open full size';
+  $('panel').textContent=s.panel;$('start').textContent=s.start;$('skeptic').textContent='Skeptic: '+s.skeptic;
+  $('comment').value=S.com[s.id]||'';
+  const dis=picking||(a&&!a.agree);
+  $('agree').className=a&&a.agree&&!picking?'on':'';$('disagree').className=dis?'on':'';
+  $('agree').setAttribute('aria-pressed',!!(a&&a.agree&&!picking));$('disagree').setAttribute('aria-pressed',!!dis);
+  $('picker').hidden=!dis;const g=grade||(a&&a.grade)||null;
+  $('picks').replaceChildren(...GR.map(x=>btn(x,'pick'+(x==g?' on':''),()=>{grade=x;picking=true;draw()})));
+  $('save').disabled=!g;$('skip').disabled=picking&&!g;$('back').disabled=S.at==0;hug();
+}
+function box(s){
+  const a=S.ans[s.id],c=(S.com[s.id]||'').trim();
+  $('saved').className=a?(a.agree?'agree':'disagree'):'';
+  $('saved').replaceChildren(el('b','',a?(a.agree?(a.skipped?'✔ Skipped, agreed with ':'✔ You agreed with ')+s.panel:'✖ You disagreed: your grade '+a.grade):'Not decided yet'),el('span','',c?'“'+c+'”':'No comment'));
+}
+// The image area is only as tall as the picture, so the grade and buttons sit right under it.
+const hug=()=>{const i=$('shot'),w=$('fit').clientWidth-12;if(!i.naturalWidth||w<=0)return;let h=Math.ceil(i.naturalHeight*Math.min(1,w/i.naturalWidth))+18;if(innerWidth<=760)h=Math.min(h,Math.max(300,innerHeight-['top','head','label','verdict','acts'].reduce((t,x)=>t+$(x).offsetHeight,0)));$('stage').style.flexBasis=h+'px';$('stage').style.setProperty('--h',h+'px')};
+$('shot').onload=hug;addEventListener('resize',hug);
+const cur=()=>list()[S.at];
+const agree=()=>{S.ans[cur().id]={agree:true};go(S.at+1)};
+// A second Disagree clears it: the picker closes and any saved disagreement is removed.
+const disagree=()=>{const s=cur(),a=S.ans[s.id];if(picking||(a&&!a.agree)){picking=false;grade=null;if(a&&!a.agree)delete S.ans[s.id];save()}else picking=true;draw()};
+$('agree').onclick=agree;$('disagree').onclick=disagree;
+$('save').onclick=()=>{const s=cur(),g=grade||(S.ans[s.id]||{}).grade;if(g){S.ans[s.id]={agree:false,grade:g};go(S.at+1)}};
+$('back').onclick=()=>go(S.at-1);// Skip counts as Agree, but never overwrites an answer already given.
+$('skip').onclick=()=>{const s=cur();if(picking&&grade)S.ans[s.id]={agree:false,grade};else if(!S.ans[s.id])S.ans[s.id]={agree:true,skipped:true};go(S.at+1)};
+$('comment').oninput=e=>{S.com[cur().id]=e.target.value;save();box(cur())};
+const zoom=()=>{$('big').src=$('shot').src;$('zoom').showModal()};
+$('shot').onclick=zoom;$('zoom').onclick=()=>$('zoom').close();
+document.addEventListener('keydown',e=>{
+  if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||$('zoom').open)return;
+  if(e.key=='ArrowLeft'){if(S.at)go(S.at-1);return}
+  if(S.at>=list().length)return;
+  const k=e.key.toLowerCase();
+  if(e.key=='Enter'&&e.target==$('shot'))zoom();
+  else if(k=='t'&&cur().before){before=!before;draw()}
+  else if(k=='a')agree();else if(k=='d')disagree();
+});
+
+const nav=(next,f)=>el('div','nav',null,btn('Back','',()=>go(S.at-1)),btn(next,'go',f||(()=>go(S.at+1))));
+function parity(){
+  const t=el('table'),h=el('tr');['Task',...D.platforms].forEach(x=>h.append(el('th','',x)));t.append(h);
+  D.parity.forEach(r=>{const tr=el('tr','',null,el('td','',r.task));r.cells.forEach((c,i)=>{const td=el('td',(r.changed||[]).includes(i)?'ch':'',c);if(r.notes&&r.notes[i])td.append(el('small','',r.notes[i]));tr.append(td)});t.append(tr)});
+  const ex=el('div','scroll');
+  D.exceptions.forEach(x=>{const v=S.exc[x.id],set=y=>()=>{S.exc[x.id]=y;save();draw()};
+    ex.append(el('div','item',null,el('p','',null,el('b','',x.task+' on '+x.platform+'. '),x.reason),el('div','row',null,btn('Yes, allow it',v===true?'go':'',set(true)),btn('No, close the gap',v===false?'go':'',set(false)))))});
+  if(!D.exceptions.length)ex.append(el('p','none','No exceptions proposed this run.'));
+  $('final').replaceChildren(el('h1','','Parity'),el('p','','Highlighted cells changed this run.'),el('div','scroll',null,t),el('h2','','Proposed exceptions'),ex,nav('Next: Decisions'));
+}
+function decisions(){
+  const w=el('div','scroll');
+  D.decisions.forEach((d,n)=>{const b=el('div','dec',null,el('h2','',(n+1)+'. '+d.title),el('p','',d.why));
+    d.options.forEach((o,i)=>{const x=btn(null,'opt'+(S.dec[d.id]===i?' on':''),()=>{const y=w.scrollTop;S.dec[d.id]=i;save();draw();$('final').querySelector('.scroll').scrollTop=y});x.append(el('b','',i+1),el('span','',o));if(i===d.recommended)x.append(el('em','','Recommended'));b.append(x)});w.append(b)});
+  if(!D.decisions.length)w.append(el('p','none','Nothing needs your decision this run.'));
+  $('final').replaceChildren(el('h1','','Decisions'),el('p','','Questions the run left for you.'),w,nav('Next: Summary'));
+}
+function tasks(){
+  const m=new Map();D.screens.forEach(s=>{if(!m.has(pair(s)))m.set(pair(s),[]);m.get(pair(s)).push(s)});
+  return[...m.values()].map(v=>{const a=v.filter(s=>S.ans[s.id]),g=a.map(s=>S.ans[s.id].agree?s.panel:S.ans[s.id].grade).sort((x,y)=>GR.indexOf(y)-GR.indexOf(x));
+    return{task:v[0].task,platform:v[0].platform,panel:v[0].panel,agreed:a.length?a.every(s=>S.ans[s.id].agree):null,grade:g[0]||null,comments:v.map(s=>(S.com[s.id]||'').trim()).filter(Boolean)}});
+}
+function results(){
+  return{run:D.run,product:D.product,tasks:tasks(),
+    screens:D.screens.map(s=>({id:s.id,task:s.task,page:s.page,platform:s.platform,size:s.size,panel:s.panel,agreed:S.ans[s.id]?S.ans[s.id].agree:null,skipped:!!(S.ans[s.id]&&S.ans[s.id].skipped),grade:S.ans[s.id]?(S.ans[s.id].agree?s.panel:S.ans[s.id].grade):null,comment:(S.com[s.id]||'').trim()})),
+    change_requests:D.screens.filter(s=>(S.com[s.id]||'').trim()).map(s=>({task:s.task,page:s.page,platform:s.platform,size:s.size,text:S.com[s.id].trim(),screenshot:s.after})),
+    exceptions:D.exceptions.map(x=>({id:x.id,task:x.task,platform:x.platform,approved:S.exc[x.id]??null})),
+    decisions:D.decisions.map(d=>({id:d.id,title:d.title,answer:d.options[S.dec[d.id]]??null})),general:S.general.trim()};
+}
+function summary(){
+  const t=el('table'),h=el('tr');['Task','Platform','Panel','Your verdict'].forEach(x=>h.append(el('th','',x)));t.append(h);
+  tasks().forEach(x=>t.append(el('tr','',null,el('td','',x.task),el('td','',x.platform),el('td','',x.panel),el('td',x.agreed==null?'':x.agreed?'g':'r',x.agreed==null?'Not decided':x.agreed?'✔ Agreed':'✖ Your grade '+x.grade))));
+  const c=el('div','scroll'),R=results().change_requests;
+  R.forEach(r=>c.append(el('div','item',null,el('p','',null,el('b','',r.task+', '+r.platform+', '+r.size+': '),r.text))));
+  if(!R.length)c.append(el('p','none','No changes asked for yet.'));
+  const g=el('textarea');g.id='general';g.value=S.general;g.oninput=()=>{S.general=g.value;save()};
+  const lab=el('label','','Anything else?');lab.htmlFor='general';
+  $('final').replaceChildren(el('h1','','Summary'),el('p','','Go back to change any answer. Nothing is sent until you submit.'),
+    el('div','two',null,el('div','col',null,el('h2','','Grades'),el('div','scroll',null,t)),el('div','col',null,el('h2','','Changes you asked for'),c,el('h2','',null,lab),g)),nav('Submit',submit));
+}
+async function submit(){
+  const text=JSON.stringify(results(),null,2);let ok=false;
+  if(!D.sample)try{ok=(await fetch(D.submit||'submit',{method:'POST',headers:{'Content-Type':'application/json'},body:text})).ok}catch(e){}
+  if(ok){$('final').replaceChildren(el('h1','','Submitted'),el('p','','Your grades are saved. You can close this page.'));return}
+  const r=el('textarea');r.id='result';r.readOnly=true;r.value=text;r.setAttribute('aria-label','Your results');
+  const cp=btn('Copy','go',async()=>{try{await navigator.clipboard.writeText(text);cp.textContent='Copied'}catch(e){r.select();cp.textContent='Selected, press Ctrl or Cmd C'}}),row=el('div','row',null,cp);
+  if(!D.sample)row.append(btn('Download JSON','',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='run-'+D.run+'.json';a.click()}));
+  $('final').replaceChildren(el('h1','',D.sample?'This is what Submit would save':"Couldn't save your grades"),el('p','',D.sample?'This is a sample, so nothing was sent.':'Your answers are still in this browser. Copy or download them instead.'),r,row,el('div','nav',null,btn('Back to Summary','',draw)));
+}
+draw();
+}
+</script>
+
+</body>
+</html>
