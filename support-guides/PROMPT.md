@@ -51,6 +51,8 @@ A big app can have more than a hundred tasks, so:
 
 ## Phase 0: Learn how to run the app
 
+Before you create anything, read Phase 9. It asks you to keep a list of temporary things as you go.
+
 If `support/config.yaml` exists, use it.
 
 If not, read the README, docs folder, package manifests, Makefiles, Dockerfiles, Xcode projects and CI files. Work out the product name, the app type (web, iOS, desktop, CLI, or several), and how to build, start and reset it.
@@ -328,3 +330,18 @@ Write `support/reports/run-<date>.md`. List:
 - any questions for me, numbered, with options and your recommendation
 
 Then give me a short summary in the chat, with the branch or pull request.
+
+## Phase 9: Clean up
+
+At the start of the run, download my shared cleanup rules and follow them. They ask you to keep a list of temporary things from the start, so read them before you create anything:
+
+```
+curl -fsSL https://raw.githubusercontent.com/cyburdine/claude-prompts/main/shared/CLEANUP.md
+```
+
+If the download fails, use the short version: write down every temporary thing you create, remove only those things at the end, stop programs by process ID, never delete anything you aren't sure this run made, and tell me what's left.
+
+The work folder is `support/`.
+
+- **Remove:** the local app and its sample data, test users the guides created, browsers, simulators and emulators this run started, trial screenshots, comparison images, and `.new` download files.
+- **Keep:** everything listed under Output layout, including the saved flows, `config.yaml` and `.env.support`, because the next run needs them.
