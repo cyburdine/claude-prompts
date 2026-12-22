@@ -50,6 +50,8 @@ Update state.json after every phase, so an interrupted run resumes at the last f
 
 ## Phase 1: Load the memory and set up safely
 
+Before you create anything, read "Clean up". It asks you to keep a list of temporary things as you go.
+
 1. Add `security-review/` to `.git/info/exclude`, then run `git check-ignore security-review/` to confirm git ignores it. If any of it is already tracked by git, tell me at the top of the report.
 2. If the folder has earlier runs, read state.json, accepted-risks.md and the last report. If a run is unfinished, resume it. Check the run limit.
 3. If this session's files won't be kept, for example in a temporary cloud session, say so now. At the end, give me the `security-review/` folder as a file, and tell me to bring it back for the next run.
@@ -228,6 +230,23 @@ Write `security-review/runs/run-N/report.md` with:
 
 Finish with a short summary in the chat: verdict, run number, branch name, findings by severity, how many were fixed and verified, what was not tested, and my numbered decisions. Never put secret values in the chat. When I answer, save my decisions in state.json and accepted-risks.md.
 
+## Clean up (end of every run)
+
+At the start of the run, download my shared cleanup rules and follow them. They ask you to keep a list of temporary things from the start, so read them before you create anything:
+
+```
+curl -fsSL https://raw.githubusercontent.com/cyburdine/claude-prompts/main/shared/CLEANUP.md
+```
+
+If the download fails, use the short version: write down every temporary thing you create, remove only those things at the end, stop programs by process ID, never delete anything you aren't sure this run made, and tell me what's left.
+
+The work folder is `security-review/`.
+
+- **Remove:** the local app, the throwaway database, test accounts, containers, fake services, the separate test config, harmless test upload files, raw scanner output, and anything that holds a secret value.
+- **Keep:** everything listed under Files, the permanent attack tests in the project's test suite, the security branch, and any backup from Phase 10.
+
+Remove anything holding a secret value first, and check that it's gone. If the project now needs a local config file or environment file because a secret was moved out of the code, that file is not temporary: keep it.
+
 ## Phase 10: Clean secrets from git history (only after my yes)
 
 Only applies if a secret was found in git history. During the run, don't touch the history. Put this in my decisions, with:
@@ -241,3 +260,4 @@ If I say yes, work on a copy so this repo stays as it is:
 2. Make a second mirror clone named `<repo>-cleaned-YYYY-MM-DD-HHMM`, and run git filter-repo there to remove every found secret from all branches, tags and history. Keep the list of values it needs in a temporary file outside the repo, and delete it afterward.
 3. Run Gitleaks on the cleaned copy's full history to confirm they are gone. Check that the project still builds and passes its tests from it.
 4. Do not push. Give me the exact force-push steps, and tell me that everyone with a copy, including me, needs to clone again afterward.
+5. Keep both copies until I tell you the push worked. Then ask before deleting them, and remind me that the backup still contains the secrets.
