@@ -1,13 +1,13 @@
 # UX Review Loop: Multi-Platform A+ with Owner Grading
 
-Run this in the product's repo after a burst of feature work. Each run picks up where the last stopped: detect the platforms the product ships on (web, iPhone/iPad, Android, Mac), improve the interface on each in up to three graded rounds, keep features in parity, then give me a one-page grading tool to grade the results myself. Repeat until the stop rule is met.
+Run this in the product's repo after a burst of feature work. Each run picks up where the last stopped: detect the platforms the product ships on (web, iPhone/iPad, Android, Mac), improve the interface on each in up to three graded rounds, keep features in parity, then give me a one-page grading tool to grade the results myself. Repeat until the stop rule is met or the run limit is reached (5 runs), whichever comes first.
 
 ## Run checklist (re-read this file at the start of every round)
 
 - Safety and setup: branch, test data, budget (Ground rules).
 - Step 0: detect platforms.
 - Step 1: setup for anything new.
-- Step 2: load state, apply my grades and change requests, scan for changes.
+- Step 2: load state, check the run limit, apply my grades and change requests, scan for changes.
 - Step 3: up to 3 rounds of pick, spot-check, review, build, grade, rollback check, record.
 - Step 4: download and fill the locked grading page template, open or serve it, and test it.
 - Run summary, then wait for my grades and report back.
@@ -52,7 +52,7 @@ Run this in the product's repo after a burst of feature work. Each run picks up 
 ## Files
 
 - Everything lives under ux-review/:
-- state.json: detected platforms; per task and platform: frequency tier, current grade, grade history, issue number, last-checked round, attempts without improvement; run and round counters; last finished step; last reviewed commit; stop-rule streak.
+- state.json: detected platforms; per task and platform: frequency tier, current grade, grade history, issue number, last-checked round, attempts without improvement; cycle, run and round counters; run limit; last finished step; last reviewed commit; stop-rule streak.
 - parity.md: tasks as rows, platforms as columns. ✅ works, ⚠️ differs in a way that matters, ❌ missing. Every ⚠️ and ❌ has a note; justified exceptions list the reason.
 - design-system.md: the locked shared design system, plus a section per platform.
 - rubric-anchors/<platform>/: one reference screenshot per grade (A+ to F) with notes on why.
@@ -96,7 +96,7 @@ Run this in the product's repo after a burst of feature work. Each run picks up 
 
 ## Step 2: Start of every run
 
-1. Load state.json, parity.md and the latest human-grades/ file. If state.json shows an unfinished run, resume it at the last finished step.
+1. Load state.json, parity.md and the latest human-grades/ file. If state.json shows an unfinished run, resume it at the last finished step. Check the run limit (see Stop rule) before starting a new run.
 2. Apply my grades. My grade replaces the panel's. Record every disagreement and my comment. Apply my answers to any open questions (exceptions, retirements, design-system changes, feature work).
 3. Calibrate. Turn what my disagreements say about my taste into instructions for this run's reviewers and graders (for example: "the owner marks pages down for wordiness and wants explanations in tooltips"). Where my grades consistently differ from the panel's on a platform, update that platform's rubric anchors to my bar. Track panel-vs-owner agreement per platform in state.json, so we can see calibration improving.
 4. Queue my change requests. Every change request from my last grading becomes work this run, grouped by task, done before the panel's own ideas. Anything that is really feature work waits for my decision.
@@ -274,7 +274,7 @@ Data shape:
 - "before" is null for a new screen.
 - "main" is true on each pair's main screen size (the platform's main size from the tooling table). Above 60 screens, the page shows only main sizes, with a "Show all N sizes" button.
 - "cells" and "notes" follow the order of "platforms". "changed" lists the indexes of cells that changed this run.
-- "decisions" holds every open question for me: stuck pairs, feature work, platform retirements, design-system changes.
+- "decisions" holds every open question for me: stuck pairs, feature work, platform retirements, design-system changes, and on the last run, what to do with anything still below A (see Stop rule).
 - "submit" is the address my answers are posted to (see below). Never add a "sample" field, because it turns off saving.
 
 ### Open it and save my answers
@@ -304,7 +304,7 @@ After I submit, confirm the file was written.
 - New tasks found.
 - Panel-vs-owner agreement per platform.
 - Time or cost used against the budget.
-- Stop-rule streak.
+- Run number out of the limit (for example "Run 3 of 5") and stop-rule streak.
 - The pull request, and the grading page URL or file path.
 - After I submit, report back:
 - Which tasks I agreed with.
@@ -314,4 +314,18 @@ After I submit, confirm the file was written.
 
 ## Stop rule
 
+The loop ends at whichever comes first: the goal or the run limit.
+
+### The goal
+
 - Done when, on every platform, every task in tiers 0 to 2 (or the 20 most frequent, whichever is fewer) holds A or above for two runs in a row, counting my grades where given, and the parity matrix has no open gaps except exceptions I approved, and no pair is marked stuck without my decision. "Unverified" grades never count. Until then, say what's still short on which platform and which tasks lead the next run.
+
+### The run limit
+
+- One review cycle is at most 5 runs, with up to 3 rounds in each. I can change the number in my message, for example "limit 3 runs".
+- Count runs in state.json. A run that was interrupted and resumed counts once. In a project that was already using this loop, the runs it has already done count toward the 5.
+- After run 5, the cycle ends even if the goal was not reached. Never start another run on your own, and never lower the bar or raise a grade to make the goal look met.
+- On the last run, add one question to the grading page for each task still below A on any platform: 1. accept it as it is, 2. fix it in normal development, 3. keep it for another cycle. Mark your recommendation.
+- After I submit my grades for the last run, apply them and write ux-review/final-report.md: where every task started and ended on each platform, what is still short and why, open parity gaps, and my decisions. Turn my remaining change requests, and anything I chose to fix in normal development, into GitHub issues. Don't build them.
+- If the goal is met early, write the same final report and stop.
+- If I start this prompt again after a cycle has ended, or the project had already done 5 or more runs, don't start a run yet. Write the final report if there isn't one, then ask me: 1. start a new cycle (recommended after new feature work), 2. add one more run, 3. leave it finished. If my message already says which, just do it. A new cycle keeps all grades and history, and starts its run count at 1.
