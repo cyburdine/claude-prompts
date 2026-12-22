@@ -1,18 +1,17 @@
-# UX review loop
+# Claude prompts
 
-A prompt that has an AI coding agent review and improve an app's interface in graded rounds, then gives you a page to grade the results yourself.
+Reusable prompts for Claude. Each one has its own folder, with the full prompt in `PROMPT.md` and any files it needs beside it.
 
-| File | What it is |
+| Prompt | What it does |
 |---|---|
-| `PROMPT.md` | The full loop. Every project follows this copy. |
-| `review-template.html` | The locked grading page. Each run downloads it and fills in only its data. |
+| [ux-review-loop](ux-review-loop) | Reviews and improves an app's interface in graded rounds, then gives you a page to grade the results yourself. |
 
-## Use it in a project
+## Use a prompt in a project
 
-Paste this into an agent session in the project's repo:
+Paste its line into a Claude session in the project's repo. You don't need to copy any files. Edit prompts here, and every project uses the new version on its next run.
+
+**UX review loop**
 
 ```
-Download https://raw.githubusercontent.com/cyburdine/ux-review-loop/main/PROMPT.md with curl, read the whole file, and follow it in this repo.
+Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/ux-review-loop/PROMPT.md with curl, read the whole file, and follow it in this repo.
 ```
-
-You don't need to copy any files. Edit them here, and every project uses the new version on its next run.
