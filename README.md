@@ -5,6 +5,7 @@ Reusable prompts for Claude. Each one has its own folder, with the full prompt i
 | Prompt | What it does |
 |---|---|
 | [ux-review-loop](ux-review-loop) | Reviews and improves an app's interface in graded rounds, then gives you a page to grade the results yourself. |
+| [progress-reports](progress-reports) | An add-on for any long task. Claude posts a status report on a schedule while it works. |
 
 ## Use a prompt in a project
 
@@ -55,4 +56,38 @@ Right now, only redo the grading page for the current run, following Step 4. Do 
 Show me the new page once, tell me how to open it, and wait for my approval.
 
 After I approve, replace any copy of the loop's instructions saved in this repo with a note to download and follow that PROMPT.md at the start of every run.
+```
+
+### Progress reports
+
+An add-on, not a task by itself. Attach it to any long job and Claude posts a status report at regular times, so you can check in at a glance.
+
+**What you get**
+
+- **A report right away,** before the work starts, then one at each clock time. Every 30 minutes means :00 and :30.
+- **Progress:** 5 to 9 measures that fit the task, with dot bars and real counts.
+- **Status:** what it needs from you, what it's working on, what's left, blockers, and estimated finish times.
+- **An "ACTION NEEDED" line** the moment something needs you, without waiting for the next report.
+- **One final report** when the whole task is done.
+
+Every number has to be counted, never guessed, and problems have to be stated plainly.
+
+**Paste-in lines**
+
+Add this to the end of any task, and change 30 to the number of minutes you want:
+
+```
+Report every 30 minutes while you work. Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/progress-reports/PROMPT.md with curl, read the whole file, and follow it for this task.
+```
+
+Reading on a phone? Use this one:
+
+```
+Report every 30 minutes while you work, in the phone layout. Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/progress-reports/PROMPT.md with curl, read the whole file, and follow it for this task.
+```
+
+Run the UX review loop with progress reports:
+
+```
+Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/ux-review-loop/PROMPT.md with curl, read the whole file, and follow it in this repo. Report every 30 minutes while you work. Download https://raw.githubusercontent.com/cyburdine/claude-prompts/main/progress-reports/PROMPT.md with curl, read the whole file, and follow it for this task.
 ```
